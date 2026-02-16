@@ -54,7 +54,7 @@ def main():
         content = message.content
         tool_calls = message.tool_calls
         if tool_calls and len(tool_calls) > 0:
-            tool = tool_call.function
+            tool = tool_calls[0].function
             if tool:
                 name = tool.name
                 if name == 'Read':
