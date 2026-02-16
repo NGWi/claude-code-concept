@@ -52,8 +52,8 @@ def main():
     message = chat.choices[0].message
     if message:
         content = message.content
-        tool_call = message.tool_calls[0]
-        if tool_call:
+        tool_calls = message.tool_calls
+        if tool_calls and len(tool_calls) > 0:
             tool = tool_call.function
             if tool:
                 name = tool.name
