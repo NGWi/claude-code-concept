@@ -55,7 +55,7 @@ def main():
     args = json.loads(tool.arguments)
 
     if name == 'Read':
-        with open(args.value, 'r') as file: 
+        with open(args.values[0], 'r') as file: 
             print(file.read())
     else:
         # TODO: Uncomment the following line to pass the first stage
