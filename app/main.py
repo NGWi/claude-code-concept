@@ -48,18 +48,23 @@ def main():
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
+    
+    message = chat.choices[0].message
+    if message:
+        content = message.content
+        tool_call = message.tool_calls[0]
+        if tool_call:
+            tool = tool_call.function
+            if tool:
+                name = tool.name
+                if name == 'Read':
+                    args = json.loads(tool.arguments)
 
-
-    tool = chat.choices[0].message.tool_calls[0].function
-    name = tool.name
-    args = json.loads(tool.arguments)
-
-    if name == 'Read':
-        with open(args.get("file_path"), 'r') as file: 
-            print(file.read())
-    else:
-        # TODO: Uncomment the following line to pass the first stage
-        print(chat.choices[0].message.content)
+                    with open(args.get("file_path"), 'r') as file: 
+                        print(file.read())
+        else:
+            # TODO: Uncomment the following line to pass the first stage
+            print(content)
 
 if __name__ == "__main__":
     main()
