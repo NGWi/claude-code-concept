@@ -73,7 +73,6 @@ def main():
         else:
             # TODO: Uncomment the following line to pass the first stage
             print(content)
-            break
 
 if __name__ == "__main__":
     main()
