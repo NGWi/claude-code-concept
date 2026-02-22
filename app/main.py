@@ -67,7 +67,7 @@ def main():
                             
                     messages.append({
                         "role": "tool",
-                        "tool_call_id": call.id
+                        "tool_call_id": call.id,
                         "content" : result
                     })
         else:
