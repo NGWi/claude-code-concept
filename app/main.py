@@ -51,20 +51,29 @@ def main():
     
     message = chat.choices[0].message
     if message:
+        messages.append(message)
         content = message.content
         tool_calls = message.tool_calls
         if tool_calls and len(tool_calls) > 0:
-            tool = tool_calls[0].function
-            if tool:
-                name = tool.name
-                if name == 'Read':
-                    args = json.loads(tool.arguments)
-
-                    with open(args.get("file_path"), 'r') as file: 
-                        print(file.read())
+            for call in tool_calls:
+                tool = call.function
+                args = json.loads(tool.arguments)
+                if tool:
+                    name = tool.name
+                    if name == 'Read':
+                        with open(args.get("file_path"), 'r') as file:
+                            result = file.read()
+                            print(result)
+                            
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": call.id
+                        "content" : result
+                    })
         else:
             # TODO: Uncomment the following line to pass the first stage
             print(content)
+            break
 
 if __name__ == "__main__":
     main()
