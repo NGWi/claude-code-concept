@@ -51,7 +51,7 @@ def main():
     
     message = chat.choices[0].message
     if message:
-        messages.append(message)
+        chat.messages.append(message)
         content = message.content
         tool_calls = message.tool_calls
         if tool_calls and len(tool_calls) > 0:
@@ -65,7 +65,7 @@ def main():
                             result = file.read()
                             print(result)
                             
-                    messages.append({
+                    chat.messages.append({
                         "role": "tool",
                         "tool_call_id": call.id,
                         "content" : result
