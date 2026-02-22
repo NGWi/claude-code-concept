@@ -18,30 +18,33 @@ def main():
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
-
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools=[{
-              "type": "function",
-              "function": {
-                "name": "Read",
-                "description": "Read and return the contents of a file",
-                "parameters": {
-                  "type": "object",
-                  "properties": {
-                    "file_path": {
-                      "type": "string",
-                      "description": "The path to the file to read"
+    messages=[{"role": "user", "content": args.p}]
+    
+    
+    while True:
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=messages,
+            tools=[{
+                  "type": "function",
+                  "function": {
+                    "name": "Read",
+                    "description": "Read and return the contents of a file",
+                    "parameters": {
+                      "type": "object",
+                      "properties": {
+                        "file_path": {
+                          "type": "string",
+                          "description": "The path to the file to read"
+                        }
+                      },
+                      "required": ["file_path"]
                     }
-                  },
-                  "required": ["file_path"]
-                }
-              }
-            }]
-        # ,
-        # tool_choice="auto"
-    )
+                  }
+                }]
+            # ,
+            # tool_choice="auto"
+        )
 
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
@@ -51,7 +54,7 @@ def main():
     
     message = chat.choices[0].message
     if message:
-        chat.messages.append(message)
+        messages.append(message)
         content = message.content
         tool_calls = message.tool_calls
         if tool_calls and len(tool_calls) > 0:
@@ -65,7 +68,7 @@ def main():
                             result = file.read()
                             print(result)
                             
-                    chat.messages.append({
+                    messages.append({
                         "role": "tool",
                         "tool_call_id": call.id,
                         "content" : result
@@ -73,6 +76,7 @@ def main():
         else:
             # TODO: Uncomment the following line to pass the first stage
             print(content)
+            break
 
 if __name__ == "__main__":
     main()
