@@ -66,7 +66,6 @@ def main():
                         if name == 'Read':
                             with open(args.get("file_path"), 'r') as file:
                                 result = file.read()
-                                print(result)
                                 
                         messages.append({
                             "role": "tool",
