@@ -95,7 +95,7 @@ def make_api_call(client, messages, tools, max_retries=3):
     for attempt in range(max_retries):
         try:
             return client.chat.completions.create(
-                model="anthropic/claude-3-haiku-20240307",
+                model="anthropic/claude-haiku-4.5",
                 messages=messages,
                 tools=tools        
                 # ,
@@ -180,7 +180,7 @@ def main():
             }
         ]
         
-        chat = make_api_call(client, messages, tools)
+        chatz = make_api_call(client, messages, tools)
 
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
