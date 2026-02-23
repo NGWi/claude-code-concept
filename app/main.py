@@ -8,6 +8,62 @@ from openai import OpenAI
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
+def safe_bash_delete(tool_args):
+    """
+    Allows deleting a file via bash, while constraining it to 
+    only running a non-recursive rm, and only within 
+    the test's directory.
+
+    Parameters
+    ----------
+    tool_args 
+
+    Returns
+    -------
+    result: string
+
+    """
+    # Get the current working directory to restrict file operations
+    # This prevents the model from deleting files outside the project directory
+    current_dir = os.getcwd()
+    command = tool_args.get("command")
+    
+    # Check if command is a simple delete (rm) command
+    # Pattern: rm <filename> (no flags like -rf, no pipes, no &&)
+    command = command.strip()
+    
+    # Only allow simple "rm <filename>" commands
+    # This prevents: rm -rf, rm *, sudo rm, etc.
+    if re.match(r'^rm\s+[^\s]+$', command):
+        # Extract the file path from the command
+        parts = command.split(None, 1)  # Split on whitespace
+        if len(parts) == 2:
+            file_to_delete = parts[1]
+            
+            # Security: Ensure the file path doesn't escape current directory
+            if not file_to_delete.startswith("/") and not "../" in file_to_delete:
+                full_path = os.path.join(current_dir, file_to_delete)
+                full_path = os.path.abspath(full_path)
+                
+                # Verify the file is within current directory
+                if full_path.startswith(current_dir):
+                        try:
+                            os.remove(full_path)
+                            result = "File deleted successfully"
+                        except Exception as e:
+                            result = f"Error deleting file: {str(e)}"
+                else:
+                    result = f"Error: File path '{file_to_delete}' escapes working directory"
+            else:
+                result = f"Error: Invalid file path '{file_to_delete}' - absolute paths and ../ not allowed"
+        else:
+            result = "Error: Invalid rm command format"
+    else:
+        # Reject any non-delete commands for security
+        # This blocks: rm -rf, rm *, cd, ls, git, sudo, etc.
+        result = "Error: Only simple 'rm <filename>' commands are allowed. Other commands are blocked for security."
+    
+    return result
 
 def main():
     p = argparse.ArgumentParser()
@@ -63,6 +119,23 @@ def main():
                       }
                     }
                   }
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "Bash",
+                    "description": "Execute a shell command",
+                    "parameters": {
+                      "type": "object",
+                      "required": ["command"],
+                      "properties": {
+                        "command": {
+                          "type": "string",
+                          "description": "The command to execute"
+                        }
+                      }
+                    }
+                  }
                 }
             ]
             # ,
@@ -86,13 +159,16 @@ def main():
                     args = json.loads(tool.arguments)
                     if tool:
                         name = tool.name
+                        result = None
                         if name == 'Read':
                             with open(args.get("file_path"), 'r') as file:
                                 result = file.read()
                         elif name == 'Write':
                             with open(args.get("file_path"), 'w') as file:
                                 file.write(args.get("content"))
-                        
+                        elif name == 'Bash':
+                            safe_bash_delete(args)
+                                
                         messages.append({
                             "role": "tool",
                             "tool_call_id": call.id,
