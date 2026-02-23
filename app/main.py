@@ -10,7 +10,7 @@ from openai import OpenAI
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
-def safe_list(current_dir):
+def safe_bash_list(current_dir):
     """ Handle list command - only list current directory """
     try:
         # Use subprocess.run with capture_output to get ls output
@@ -82,7 +82,7 @@ def safe_bash_delete(tool_args):
             result = "Error: Invalid rm command format"
             
     elif is_ls_command:
-        safe_list(current_dir)
+        result = safe_bash_list(current_dir)
     else:
         # Reject any other commands for security
         # This blocks: ls -la, ls -l, ls /path, cd, rm -rf, sudo, etc.
@@ -192,7 +192,7 @@ def main():
                             with open(args.get("file_path"), 'w') as file:
                                 file.write(args.get("content"))
                         elif name == 'Bash':
-                            safe_bash_delete(args)
+                            result = safe_bash_delete(args)
                                 
                         messages.append({
                             "role": "tool",
