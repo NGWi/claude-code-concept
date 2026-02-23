@@ -91,7 +91,7 @@ def safe_bash_delete(tool_args):
     
     return result
 
-def make_api_call(client, messages, tools, max_retries=3):
+def make_api_call(client, messages, tools, max_retries=5):
     """Make API call with retry logic for rate limiting"""
     for attempt in range(max_retries):
         try:
@@ -106,7 +106,7 @@ def make_api_call(client, messages, tools, max_retries=3):
         except Exception as e:
             if attempt < max_retries - 1 and "500" in str(e):
                 print(f"API rate limit hit, retrying in {attempt + 1}s...", file=sys.stderr)
-                time.sleep(attempt + 1)  # Exponential-ish backoff
+                time.sleep(2 ** attempt)  # Exponential backoff
             else:
                 raise e
 
