@@ -100,10 +100,11 @@ def make_api_call(client, messages, tools, max_retries=5):
                 messages=messages,
                 tools=tools,
                 # Exclude Amazon Bedrock from providers
-                provider={
-                    "order": ["Anthropic", "Google"],  # Use only these providers
-                    "allow_fallbacks": False  # Don't fall back to other providers
-                }
+                extra_body={
+                    "provider": {
+                        "order": ["Anthropic", "Google"],
+                        "allow_fallbacks": False
+                    }
                 # ,
                 # tool_choice="auto"
             )
