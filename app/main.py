@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import time
+import random
 
 from openai import OpenAI
 
@@ -132,7 +133,12 @@ def main():
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
     messages=[{"role": "user", "content": args.p}]
     
-    providers = ["Google", "Anthropic", "Amazon Bedrock"]
+    providers = ["Google"]
+    others = ["Anthropic", "Amazon Bedrock"]
+    next = random.choice(others)
+    providers.append(next)
+    providers.remove(next)
+    providers.extend(others)
     provider = 0
     last_provider = None
     
@@ -242,4 +248,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-    time.sleep(30)
+    seconds = 30
+    print("sleeping for:", seconds)
+    time.sleep(seconds)
