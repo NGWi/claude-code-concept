@@ -105,7 +105,7 @@ def make_api_call(client, messages, tools, max_retries=5):
 
         except Exception as e:
             if attempt < max_retries - 1 and "500" in str(e):
-                seconds = 2 ** attempt + 1
+                seconds = 2 ** attempt
                 print(f"API rate limit hit, retrying in {seconds}s...", file=sys.stderr)
                 time.sleep(seconds)  # Exponential backoff
             else:
@@ -216,6 +216,9 @@ def main():
                             "tool_call_id": call.id,
                             "content" : result
                         })
+
+                time.sleep(5)
+
             else:
                 # TODO: Uncomment the following line to pass the first stage
                 print(content)
