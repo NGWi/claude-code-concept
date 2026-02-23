@@ -2,12 +2,31 @@ import argparse
 import os
 import sys
 import json
+import re
+import subprocess
 
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
+def safe_list(current_dir):
+    """ Handle list command - only list current directory """
+    try:
+        # Use subprocess.run with capture_output to get ls output
+        # This runs 'ls' in the current directory only
+        process = subprocess.run(
+            ['ls'],
+            capture_output=True,
+            text=True,
+            cwd=current_dir  # Ensure it runs in the correct directory
+        )
+        result = process.stdout if process.returncode == 0 else process.stderr
+    except Exception as e:
+        result = f"Error executing ls: {str(e)}"
+    
+    return result
+                                  
 def safe_bash_delete(tool_args):
     """
     Allows deleting a file via bash, while constraining it to 
@@ -34,7 +53,10 @@ def safe_bash_delete(tool_args):
     
     # Only allow simple "rm <filename>" commands
     # This prevents: rm -rf, rm *, sudo rm, etc.
-    if re.match(r'^rm\s+[^\s]+$', command):
+    is_rm_command = re.match(r'^rm\s+[^\s]+$', command)
+    is_ls_command = re.match(r'^ls(\s+)?$', command)
+    
+    if is_rm_command:
         # Extract the file path from the command
         parts = command.split(None, 1)  # Split on whitespace
         if len(parts) == 2:
@@ -58,10 +80,13 @@ def safe_bash_delete(tool_args):
                 result = f"Error: Invalid file path '{file_to_delete}' - absolute paths and ../ not allowed"
         else:
             result = "Error: Invalid rm command format"
+            
+    elif is_ls_command:
+        safe_list(current_dir)
     else:
-        # Reject any non-delete commands for security
-        # This blocks: rm -rf, rm *, cd, ls, git, sudo, etc.
-        result = "Error: Only simple 'rm <filename>' commands are allowed. Other commands are blocked for security."
+        # Reject any other commands for security
+        # This blocks: ls -la, ls -l, ls /path, cd, rm -rf, sudo, etc.
+        result = "Error: Only simple 'rm <filename>' or 'ls' commands are allowed. Other commands are blocked for security."
     
     return result
 
