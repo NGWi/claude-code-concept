@@ -90,6 +90,25 @@ def safe_bash_delete(tool_args):
     
     return result
 
+def make_api_call(client, messages, tools, max_retries=3):
+    """Make API call with retry logic for rate limiting"""
+    for attempt in range(max_retries):
+        try:
+            return client.chat.completions.create(
+                model="anthropic/claude-3-haiku-20240307",
+                messages=messages,
+                tools=tools        
+                # ,
+                # tool_choice="auto"
+            )
+
+        except Exception as e:
+            if attempt < max_retries - 1 and "500" in str(e):
+                print(f"API rate limit hit, retrying in {attempt + 1}s...", file=sys.stderr)
+                time.sleep(attempt + 1)  # Exponential-ish backoff
+            else:
+                raise e
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("-p", required=True)
@@ -103,69 +122,65 @@ def main():
     
     
     while True:
-        chat = client.chat.completions.create(
-            model="anthropic/claude-haiku-4.5",
-            messages=messages,
-            tools=[
-                {
-                  "type": "function",
-                  "function": {
-                    "name": "Read",
-                    "description": "Read and return the contents of a file",
-                    "parameters": {
-                      "type": "object",
-                      "required": ["file_path"],
-                      "properties": {
-                        "file_path": {
-                          "type": "string",
-                          "description": "The path to the file to read"
-                        }
-                      }
-                    }
-                  }
-                },
-                {
-                  "type": "function",
-                  "function": {
-                    "name": "Write",
-                    "description": "Write content to a file",
-                    "parameters": {
-                      "type": "object",
-                      "required": ["file_path", "content"],
-                      "properties": {
-                        "file_path": {
-                          "type": "string",
-                          "description": "The path of the file to write to"
-                        },
-                        "content": {
-                          "type": "string",
-                          "description": "The content to write to the file"
-                        }
-                      }
-                    }
-                  }
-                },
-                {
-                  "type": "function",
-                  "function": {
-                    "name": "Bash",
-                    "description": "Execute a shell command",
-                    "parameters": {
-                      "type": "object",
-                      "required": ["command"],
-                      "properties": {
-                        "command": {
-                          "type": "string",
-                          "description": "The command to execute"
-                        }
-                      }
+        tools=[
+            {
+              "type": "function",
+              "function": {
+                "name": "Read",
+                "description": "Read and return the contents of a file",
+                "parameters": {
+                  "type": "object",
+                  "required": ["file_path"],
+                  "properties": {
+                    "file_path": {
+                      "type": "string",
+                      "description": "The path to the file to read"
                     }
                   }
                 }
-            ]
-            # ,
-            # tool_choice="auto"
-        )
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "Write",
+                "description": "Write content to a file",
+                "parameters": {
+                  "type": "object",
+                  "required": ["file_path", "content"],
+                  "properties": {
+                    "file_path": {
+                      "type": "string",
+                      "description": "The path of the file to write to"
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "The content to write to the file"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "Bash",
+                "description": "Execute a shell command",
+                "parameters": {
+                  "type": "object",
+                  "required": ["command"],
+                  "properties": {
+                    "command": {
+                      "type": "string",
+                      "description": "The command to execute"
+                    }
+                  }
+                }
+              }
+            }
+        ]
+        
+        client = make_api_call(client, messages, tools
 
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
