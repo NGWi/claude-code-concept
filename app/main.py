@@ -20,8 +20,9 @@ def safe_bash_list(current_dir):
         process = subprocess.run(
             ['ls'],
             capture_output=True,
-            text=True,
-            cwd=current_dir  # Ensure it runs in the correct directory
+            text=True
+            # ,
+            # cwd=current_dir  # Ensure it runs in the correct directory
         )
         result = process.stdout if process.returncode == 0 else process.stderr
     except Exception as e:
@@ -46,7 +47,7 @@ def safe_bash_delete(tool_args):
     """
     # Get the current working directory to restrict file operations
     # This prevents the model from deleting files outside the project directory
-    current_dir = os.getcwd()
+    # current_dir = os.getcwd()
     command = tool_args.get("command")
     
     # Check if command is a simple delete (rm) command
@@ -66,25 +67,25 @@ def safe_bash_delete(tool_args):
             
             # Security: Ensure the file path doesn't escape current directory
             if not file_to_delete.startswith("/") and not "../" in file_to_delete:
-                full_path = os.path.join(current_dir, file_to_delete)
-                full_path = os.path.abspath(full_path)
+                # full_path = os.path.join(current_dir, file_to_delete)
+                # full_path = os.path.abspath(full_path)
                 
                 # Verify the file is within current directory
-                if full_path.startswith(current_dir):
+                #if full_path.startswith(current_dir):
                         try:
-                            os.remove(full_path)
+                            os.remove(file_to_delete)
                             result = "File deleted successfully"
                         except Exception as e:
                             result = f"Error deleting file: {str(e)}"
-                else:
-                    result = f"Error: File path '{file_to_delete}' escapes working directory"
+                # else:
+                    # result = f"Error: File path '{file_to_delete}' escapes working directory"
             else:
                 result = f"Error: Invalid file path '{file_to_delete}' - absolute paths and ../ not allowed"
         else:
             result = "Error: Invalid rm command format"
             
     elif is_ls_command:
-        result = safe_bash_list(current_dir)
+        result = safe_bash_list()
     else:
         # Reject any other commands for security
         # This blocks: ls -la, ls -l, ls /path, cd, rm -rf, sudo, etc.
@@ -106,8 +107,6 @@ def make_api_call(client, messages, tools, providers, provider, max_retries=5):
                         "allow_fallbacks": False
                     }
                 }
-                # ,
-                # tool_choice="auto"
             )
 
         except Exception as e:
