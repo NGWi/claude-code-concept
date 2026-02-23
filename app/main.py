@@ -96,7 +96,7 @@ def make_api_call(client, messages, tools, max_retries=5):
     for attempt in range(max_retries):
         try:
             return client.chat.completions.create(
-                model="anthropic/claude-haiku-4.5",
+                model="meta-llama/llama-3.1-8b-instruct",
                 messages=messages,
                 tools=tools        
                 # ,
