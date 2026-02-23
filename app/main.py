@@ -226,4 +226,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-    time.sleep(5) # To put a break before test runs
+    time.sleep(10) # To put a break before test runs
