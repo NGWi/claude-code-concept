@@ -180,7 +180,7 @@ def main():
             }
         ]
         
-        client = make_api_call(client, messages, tools
+        chat = make_api_call(client, messages, tools)
 
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
