@@ -102,7 +102,7 @@ def make_api_call(client, messages, tools, max_retries=5):
                 # Exclude Amazon Bedrock from providers
                 extra_body={
                     "provider": {
-                        "order": ["Anthropic", "Google"],
+                        "order": ["Google"],
                         "allow_fallbacks": False
                     }
                 }
