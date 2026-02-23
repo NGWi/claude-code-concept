@@ -96,7 +96,7 @@ def make_api_call(client, messages, tools, max_retries=5):
     for attempt in range(max_retries):
         try:
             return client.chat.completions.create(
-                model="meta-llama/llama-3.1-8b-instruct",
+                model="anthropic/claude-haiku-4.5",
                 messages=messages,
                 tools=tools        
                 # ,
@@ -105,9 +105,9 @@ def make_api_call(client, messages, tools, max_retries=5):
 
         except Exception as e:
             if attempt < max_retries - 1 and "500" in str(e):
-                seconds = 5 ** (attempt + 1)
+                seconds = 5 * (attempt + 1)
                 print(f"API rate limit hit, retrying in {seconds}s...", file=sys.stderr)
-                time.sleep(seconds)  # Exponential backoff
+                time.sleep(seconds)  # Increasing backoff
             else:
                 raise e
 
@@ -226,4 +226,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-    time.sleep(15) # To put a break before test runs
+    time.sleep(30) # To avoid hitting rate limit
