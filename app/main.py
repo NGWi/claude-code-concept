@@ -105,6 +105,7 @@ def make_api_call(client, messages, tools, max_retries=5):
                         "order": ["Anthropic", "Google"],
                         "allow_fallbacks": False
                     }
+                }
                 # ,
                 # tool_choice="auto"
             )
