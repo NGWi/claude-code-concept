@@ -102,7 +102,7 @@ def make_api_call(client, messages, tools, providers, provider, max_retries=5):
                 # Prefer Google
                 extra_body={
                     "provider": {
-                        "order": providers[provider],
+                        "order": [providers[provider]],
                         "allow_fallbacks": False
                     }
                 }
