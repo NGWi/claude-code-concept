@@ -85,7 +85,7 @@ def safe_bash_delete(tool_args):
             result = "Error: Invalid rm command format"
             
     elif is_ls_command:
-        result = safe_bash_list()
+        result = safe_bash_list(None)
     else:
         # Reject any other commands for security
         # This blocks: ls -la, ls -l, ls /path, cd, rm -rf, sudo, etc.
