@@ -99,7 +99,6 @@ def make_api_call(client, messages, tools, providers, provider, max_retries=5):
                 model="anthropic/claude-haiku-4.5",
                 messages=messages,
                 tools=tools,
-                # Prefer Google
                 extra_body={
                     "provider": {
                         "order": [providers[provider]],
@@ -115,7 +114,10 @@ def make_api_call(client, messages, tools, providers, provider, max_retries=5):
                 seconds = 10
                 print(f"API rate limit hit, retrying in {seconds}s...", file=sys.stderr)
                 time.sleep(seconds)  # Increasing backoff
-                provider += 1
+                if provider == 2:
+                    provider = 0
+                else:
+                    provider += 1
             else:
                 raise e
 
@@ -240,3 +242,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    sleep(10)
