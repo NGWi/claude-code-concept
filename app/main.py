@@ -215,8 +215,10 @@ def main():
                             "tool_call_id": call.id,
                             "content" : result
                         })
-
-                time.sleep(5)
+                
+                provider = chat.provider
+                if provider == 'Amazon Bedrock'
+                    time.sleep(15)
 
             else:
                 # TODO: Uncomment the following line to pass the first stage
@@ -225,4 +227,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    time.sleep(15) # To avoid hitting rate limit
