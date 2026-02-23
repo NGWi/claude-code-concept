@@ -187,8 +187,7 @@ def main():
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
     
-        # You can use print statements as follows for debugging, they'll be visible when running tests.
-        print("Logs from your program will appear here!", file=sys.stderr)
+        print("chat returned as:", chat, file=sys.stderr)
         
         message = chat.choices[0].message
         if message:
@@ -226,4 +225,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-    time.sleep(25) # To avoid hitting rate limit
+    time.sleep(20) # To avoid hitting rate limit
