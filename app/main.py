@@ -228,6 +228,7 @@ def main():
                         })
                 
                 last_provider = chat.provider
+                if provider == 2:
                 provider += 1
 
             else:
