@@ -242,4 +242,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-    sleep(10)
+    time.sleep(10)
