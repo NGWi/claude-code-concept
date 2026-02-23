@@ -98,7 +98,12 @@ def make_api_call(client, messages, tools, max_retries=5):
             return client.chat.completions.create(
                 model="anthropic/claude-haiku-4.5",
                 messages=messages,
-                tools=tools        
+                tools=tools,
+                # Exclude Amazon Bedrock from providers
+                provider={
+                    "order": ["Anthropic", "Google"],  # Use only these providers
+                    "allow_fallbacks": False  # Don't fall back to other providers
+                }
                 # ,
                 # tool_choice="auto"
             )
