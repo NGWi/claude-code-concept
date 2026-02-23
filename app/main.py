@@ -217,7 +217,7 @@ def main():
                         })
                 
                 provider = chat.provider
-                if provider == 'Amazon Bedrock'
+                if provider == 'Amazon Bedrock':
                     time.sleep(15)
 
             else:
