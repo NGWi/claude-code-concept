@@ -226,4 +226,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-    time.sleep(30) # To avoid hitting rate limit
+    time.sleep(25) # To avoid hitting rate limit
