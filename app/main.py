@@ -91,7 +91,7 @@ def safe_bash_delete(tool_args):
     
     return result
 
-def make_api_call(client, messages, tools, max_retries=5):
+def make_api_call(client, messages, tools, providers, provider, max_retries=5):
     """Make API call with retry logic for rate limiting"""
     for attempt in range(max_retries):
         try:
@@ -99,10 +99,10 @@ def make_api_call(client, messages, tools, max_retries=5):
                 model="anthropic/claude-haiku-4.5",
                 messages=messages,
                 tools=tools,
-                # Exclude Amazon Bedrock from providers
+                # Prefer Google
                 extra_body={
                     "provider": {
-                        "order": ["Google"],
+                        "order": providers[provider],
                         "allow_fallbacks": False
                     }
                 }
@@ -112,9 +112,10 @@ def make_api_call(client, messages, tools, max_retries=5):
 
         except Exception as e:
             if attempt < max_retries - 1 and "500" in str(e):
-                seconds = 15
+                seconds = 10
                 print(f"API rate limit hit, retrying in {seconds}s...", file=sys.stderr)
                 time.sleep(seconds)  # Increasing backoff
+                provider += 1
             else:
                 raise e
 
@@ -129,6 +130,9 @@ def main():
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
     messages=[{"role": "user", "content": args.p}]
     
+    providers = ["Google", "Anthropic", "Amazon Bedrock"]
+    provider = 0
+    last_provider = None
     
     while True:
         tools=[
@@ -189,7 +193,7 @@ def main():
             }
         ]
         
-        chat = make_api_call(client, messages, tools)
+        chat = make_api_call(client, messages, tools, providers, provider)
 
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
@@ -223,9 +227,8 @@ def main():
                             "content" : result
                         })
                 
-                provider = chat.provider
-                if provider == 'Amazon Bedrock':
-                    time.sleep(15)
+                last_provider = chat.provider
+                provider += 1
 
             else:
                 # TODO: Uncomment the following line to pass the first stage
